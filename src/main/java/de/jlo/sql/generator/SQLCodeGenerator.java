@@ -275,7 +275,7 @@ public class SQLCodeGenerator {
 				}
 				SQLIndex.IndexField f = index.getFieldByOrdinalPosition(i + 1);
 				if (f == null) {
-					throw new IllegalStateException("Read field from index: " + index.getName() + " field-index: " + (i + 1));
+					throw new IllegalStateException("Read field from index: " + index.getName() + " field-ordinal-position: " + (i + 1) + " count fields: " + index.getCountFields());
 				}
 				sb.append(f.getName());
 			}
