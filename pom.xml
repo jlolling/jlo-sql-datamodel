@@ -6,6 +6,11 @@
 	<artifactId>jlo-sql-datamodel</artifactId>
 	<version>2.1</version>
 	<name>Datamodel tools</name>
+
+	<properties>
+		<encoding>UTF-8</encoding>
+	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.apache.logging.log4j</groupId>

@@ -763,7 +763,7 @@ public final class SQLDataModel extends SQLObject implements Comparable<SQLDataM
 			if (dbmd != null) {
 				table.clearIndexes();
 				SQLIndex index = null;
-				ResultSet rs = dbmd.getIndexInfo(null, table.getSchema().getName(), table.getName(), false, true);
+				ResultSet rs = dbmd.getIndexInfo(table.getSchema().getCatalog().getKey(), table.getSchema().getName(), table.getName(), false, true);
 				if (rs != null) {
 					while (rs.next()) {
 						if (Thread.currentThread().isInterrupted()) {
@@ -801,6 +801,9 @@ public final class SQLDataModel extends SQLObject implements Comparable<SQLDataM
 								index.setCardinality(cardinality);
 								index.setFilterCondition(filterCondition);
 								table.addIndex(index);
+							}
+							if (logger.isDebugEnabled()) {
+								logger.debug("add index field: " + columnName + " (" + ordinalPosition + ")");
 							}
 							index.addIndexField(columnName, ordinalPosition, sortOrder);
 						}

@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import de.jlo.sql.ext.DatabaseExtension;
 import de.jlo.sql.model.BasicDataType;
 import de.jlo.sql.model.ModelComparator;
@@ -28,6 +31,7 @@ import de.jlo.sql.model.SQLTable;
  */
 public class SQLCodeGenerator {
 	
+	private static Logger log = LogManager.getLogger(SQLCodeGenerator.class);
 	private List<String> keywordList = new ArrayList<String>();
 	private String ec = "\"";
 	private static SQLCodeGenerator instance;
@@ -36,7 +40,7 @@ public class SQLCodeGenerator {
 		ec = c;
 	}
 	
-	public static SQLCodeGenerator getInstance() {
+	public static SQLCodeGenerator getInstance() { 
 		if (instance == null) {
 			instance = new SQLCodeGenerator();
 		}
@@ -246,7 +250,7 @@ public class SQLCodeGenerator {
 	public String buildCreateStatement(SQLIndex index, boolean fullName, String alternativeSchemaName) { 
 		if (index != null) {
 			if (index.getCountFields() == 0) {
-				throw new IllegalStateException("Index: " + index.getName() + " has no fields retrieved!");
+				throw new IllegalStateException("Index: " + index.getName() + " for table: " + index.getTable() + " has no fields retrieved!");
 			}
 	    	setupEnclosureChar(index);
 			StringBuilder sb = new StringBuilder();
@@ -275,7 +279,21 @@ public class SQLCodeGenerator {
 				}
 				SQLIndex.IndexField f = index.getFieldByOrdinalPosition(i + 1);
 				if (f == null) {
-					throw new IllegalStateException("Read field from index: " + index.getName() + " field-ordinal-position: " + (i + 1) + " count fields: " + index.getCountFields());
+					StringBuilder message = new StringBuilder();
+					message.append("Read field from index: ");
+					message.append(index.getTable());
+					message.append("(");
+					message.append(index.getName());
+					message.append(")");
+					message.append(" field-ordinal-position: ");
+					message.append((i + 1));
+					message.append(" Index fields: \n");
+					for (SQLIndex.IndexField fi : index.getListIndexedFields()) {
+						message.append(fi);
+						message.append("\n");
+					}
+					log.error(message.toString());
+					throw new IllegalStateException(message.toString());
 				}
 				sb.append(f.getName());
 			}
@@ -1370,7 +1388,7 @@ public class SQLCodeGenerator {
         sr.replace("\\n", "");
         javaCode = sr.getResultText();
         final StringBuilder sb = new StringBuilder(javaCode.length());
-        // Zeile für Zeile verpacken in doppelte Hochkomma
+        // Zeile fï¿½r Zeile verpacken in doppelte Hochkomma
         char c;
         char c1 = ' ';
         boolean inString = false;
@@ -1439,7 +1457,7 @@ public class SQLCodeGenerator {
         sr.replace("\"", "\\\"");
         sql = sr.getResultText().trim();
         final StringBuilder sb = new StringBuilder(sql.length());
-        // Zeile für Zeile verpacken in doppelte Hochkomma
+        // Zeile fï¿½r Zeile verpacken in doppelte Hochkomma
         sb.append("\""); // erstes Hochkomma
         char c = ' ';
         boolean inString = false;
@@ -1451,7 +1469,7 @@ public class SQLCodeGenerator {
                     inString = true;
                 } else if (c == '\n') {
                     if (i < sql.length() - 1) {
-                        // nach dem Zeilenumbruch ein Hochkomma einfügen
+                        // nach dem Zeilenumbruch ein Hochkomma einfï¿½gen
                         sb.append("\\n\"\n    + \"");
                     } else {
                         sb.append("\"\n");
@@ -1535,7 +1553,7 @@ public class SQLCodeGenerator {
                     inString = true;
                 } else if (c == '\n') {
                     if (i < sql.length() - 1) {
-                        // nach dem Zeilenumbruch ein Hochkomma einfügen
+                        // nach dem Zeilenumbruch ein Hochkomma einfï¿½gen
                         sb.append("\\n\");\n");
                         sb.append(stringBufferVarName);
                         sb.append(".append(\"");

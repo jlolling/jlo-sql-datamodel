@@ -18,7 +18,7 @@ public class SQLIndex extends SQLObject {
 		this.table = table;
 	}
 
-	public int getType() {
+	public int getType() { 
 		return type;
 	}
 
@@ -142,7 +142,7 @@ public class SQLIndex extends SQLObject {
 		
 		@Override
 		public String toString() {
-			return name;
+			return name + " (" + ordinalPosition + ")";
 		}
 		
 	}
@@ -159,6 +159,10 @@ public class SQLIndex extends SQLObject {
 	@Override
 	public String toString() {
 		return super.toString() + (unique ? " (unique)" : "");
+	}
+
+	public List<IndexField> getListIndexedFields() {
+		return listIndexedFields;
 	}
 	
 }
