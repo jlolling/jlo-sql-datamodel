@@ -245,6 +245,9 @@ public class SQLCodeGenerator {
 
 	public String buildCreateStatement(SQLIndex index, boolean fullName, String alternativeSchemaName) { 
 		if (index != null) {
+			if (index.getCountFields() == 0) {
+				throw new IllegalStateException("Index: " + index.getName() + " has no fields retrieved!");
+			}
 	    	setupEnclosureChar(index);
 			StringBuilder sb = new StringBuilder();
 			sb.append("create ");
@@ -270,7 +273,11 @@ public class SQLCodeGenerator {
 				if (i > 0) {
 					sb.append(",");
 				}
-				sb.append(index.getFieldByOrdinalPosition(i + 1).getName());
+				SQLIndex.IndexField f = index.getFieldByOrdinalPosition(i + 1);
+				if (f == null) {
+					throw new IllegalStateException("Read field from index: " + index.getName() + " field-index: " + (i + 1));
+				}
+				sb.append(f.getName());
 			}
 			sb.append(")");
 			return sb.toString();
@@ -1363,7 +1370,7 @@ public class SQLCodeGenerator {
         sr.replace("\\n", "");
         javaCode = sr.getResultText();
         final StringBuilder sb = new StringBuilder(javaCode.length());
-        // Zeile fÃ¼r Zeile verpacken in doppelte Hochkomma
+        // Zeile für Zeile verpacken in doppelte Hochkomma
         char c;
         char c1 = ' ';
         boolean inString = false;
@@ -1432,7 +1439,7 @@ public class SQLCodeGenerator {
         sr.replace("\"", "\\\"");
         sql = sr.getResultText().trim();
         final StringBuilder sb = new StringBuilder(sql.length());
-        // Zeile fÃ¼r Zeile verpacken in doppelte Hochkomma
+        // Zeile für Zeile verpacken in doppelte Hochkomma
         sb.append("\""); // erstes Hochkomma
         char c = ' ';
         boolean inString = false;
@@ -1444,7 +1451,7 @@ public class SQLCodeGenerator {
                     inString = true;
                 } else if (c == '\n') {
                     if (i < sql.length() - 1) {
-                        // nach dem Zeilenumbruch ein Hochkomma einfÃ¼gen
+                        // nach dem Zeilenumbruch ein Hochkomma einfügen
                         sb.append("\\n\"\n    + \"");
                     } else {
                         sb.append("\"\n");
@@ -1528,7 +1535,7 @@ public class SQLCodeGenerator {
                     inString = true;
                 } else if (c == '\n') {
                     if (i < sql.length() - 1) {
-                        // nach dem Zeilenumbruch ein Hochkomma einfÃ¼gen
+                        // nach dem Zeilenumbruch ein Hochkomma einfügen
                         sb.append("\\n\");\n");
                         sb.append(stringBufferVarName);
                         sb.append(".append(\"");
